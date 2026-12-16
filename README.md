@@ -1,17 +1,18 @@
 # Linda Mwananchi Kilifi County
 
-Static site files:
+## Run with the Express backend
 
-- `index.html` — page markup
-- `style.css` — styles
-- `script.js` — sample aspirants, manifesto, progress, and results data
-- `assets/linda-mwananchi-logo.jpg` — page logo
+1. Install Node.js.
+2. Run `npm install`.
+3. Set a gallery admin username and password.
+4. Start the site:
 
-## Deploy
+```powershell
+$env:ADMIN_USERNAME="your-admin-name"
+$env:ADMIN_PASSWORD="your-long-password"
+npm start
+```
 
-There is no build step or server-side code. Keep the files and `assets` folder together.
+Open `http://localhost:3000` for the public site and `http://localhost:3000/admin/gallery` to upload or remove photos.
 
-- **GitHub Pages:** push this folder to a GitHub repository, then enable Pages in the repository settings and publish from the branch containing `index.html` (repository root).
-- **Netlify:** import the GitHub repository in Netlify. Leave the build command empty and set the publish directory to the repository root (`.`).
-
-The page currently contains sample information. Update the data near the top of `script.js` before publishing real information.
+Uploaded photos are stored in `uploads/`, and gallery metadata is stored in `data/gallery.json`. Use a persistent disk when deploying.

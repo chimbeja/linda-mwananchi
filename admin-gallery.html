@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery Administration - Linda Mwananchi</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main style="width:min(100% - 24px,900px);margin-top:24px">
+<h1>Photo Gallery Administration</h1>
+<p class="sub">Upload photos from this protected page. Photos appear on the public website immediately.</p>
+<form id="admin-gallery-form" enctype="multipart/form-data">
+<div class="tools">
+<input type="file" name="photos" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" multiple required>
+<button class="gallery-upload" type="submit">Upload photos</button>
+</div>
+</form>
+<p id="admin-gallery-status" class="gallery-status" role="status"></p>
+<div class="gallery-grid" id="admin-gallery-list"></div>
+</main>
+<script>
+const form=document.querySelector("#admin-gallery-form");
+const status=document.querySelector("#admin-gallery-status");
+const list=document.querySelector("#admin-gallery-list");
+async function render(){
+const response=await fetch("/api/gallery/photos");
+const photos=await response.json();
+list.innerHTML=photos.length?photos.map(photo=>`
+<article class="gallery-card">
+<img class="gallery-photo" src="${photo.url}" alt="${photo.name}">
+<div class="gallery-caption">
+<span class="gallery-name">${photo.name}</span>
+<button class="gallery-remove" type="button" data-remove="${photo.id}">Remove</button>
+</div>
+</article>`).join(""):"<div class=\"gallery-empty\">No photos are in the gallery.</div>";
+}
+form.addEventListener("submit",async event=>{
+event.preventDefault();
+status.textContent="Uploading...";
+const response=await fetch("/api/admin/gallery/photos",{method:"POST",body:new FormData(form)});
+if(!response.ok){
+status.textContent=(await response.json()).error||"Upload failed.";
+return;
+}
+form.reset();
+status.textContent="Photos uploaded.";
+await render();
+});
+list.addEventListener("click",async event=>{
+const button=event.target.closest("[data-remove]");
+if(!button)return;
+if(!confirm("Remove this photo?"))return;
+const response=await fetch(`/api/admin/gallery/photos/${encodeURIComponent(button.dataset.remove)}`,{method:"DELETE"});
+if(response.ok){status.textContent="Photo removed.";await render();}
+});
+render();
+</script>
+</body>
+</html>

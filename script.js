@@ -7,49 +7,116 @@ const branches=[
 {n:"Malindi",w:["Jilore","Kakuyuni","Ganda","Malindi Town","Shella"],p:["Tourism training for youth","Improve drainage in town","Women’s business fund"],done:[85,40,60]},
 {n:"Rabai",w:["Mwawesa","Ruruma","Kambe/Ribe","Rabai/Kisurutini"],p:["Rehabilitate feeder roads","Agricultural extension services","Quarterly town halls"],done:[100,45,75]}];
 const aspirants=[
-{name:"Sample Aspirant 1",office:"Chairperson",b:"Ganze",bio:"Short bio goes here."},
-{name:"Sample Aspirant 2",office:"Secretary",b:"Kaloleni",bio:"Short bio goes here."},
-{name:"Sample Aspirant 3",office:"Treasurer",b:"Kilifi North",bio:"Short bio goes here."},
-{name:"Sample Aspirant 4",office:"Youth Leader",b:"Kilifi South",bio:"Short bio goes here."},
-{name:"Sample Aspirant 5",office:"Women Leader",b:"Magarini",bio:"Short bio goes here."},
-{name:"Sample Aspirant 6",office:"Chairperson",b:"Malindi",bio:"Short bio goes here."},
-{name:"Sample Aspirant 7",office:"Secretary",b:"Rabai",bio:"Short bio goes here."},
-{name:"Sample Aspirant 8",office:"Treasurer",b:"Malindi",bio:"Short bio goes here."},
-{name:"Sample Aspirant 9",office:"Youth Leader",b:"Ganze",bio:"Short bio goes here."},
-{name:"Sample Aspirant 10",office:"Women Leader",b:"Kilifi North",bio:"Short bio goes here."}];
+{name:"Evans Chome",office:"MCA Aspirant",b:"Kilifi South",ward:"Shimo La Tewa",official:false,image:"assets/evans-chome.png",bio:"Aspiring Member of County Assembly for Shimo La Tewa Ward, committed to servant leadership, accountability and sustainable community development.",background:"Evans Chome holds an Undergraduate Degree in Management and Leadership from the Management University of Africa (MUA) and a Diploma in Nautical Science from Bandari Maritime College. He attended K.P. Senior High School and Mtomondoni Primary School. He is married with two children, a son and a daughter, and comes from a family that embraces religious diversity, with his wife being Muslim and himself Catholic.",contribution:"Evans has supported women’s groups through project development and resource mobilisation, community proposals that attracted approximately KES 3.6 million, and a boda boda spare-parts project that attracted approximately KES 1 million. He promotes mangrove conservation, GBV, drug and substance abuse awareness, waste-based youth value addition, and the Mtwapa Talents Hub."}];
 const $=s=>document.querySelector(s);
 const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const total=branches.reduce((s,b)=>s+b.p.length,0);
 const all=branches.flatMap(b=>b.done);
-$("#stats").innerHTML=[[aspirants.length,"Aspirants"],[branches.length,"Constituencies"],[branches.reduce((s,b)=>s+b.w.length,0),"Wards"],[total,"Pledges"],[avg(all)+"%","Overall progress"]].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
-const offices=[...new Set(aspirants.map(a=>a.office))];
+const partyOfficials=aspirants.filter(a=>a.official!==false);
+$("#stats").innerHTML=[[partyOfficials.length,"Aspirants"],[branches.length,"Constituencies"],[branches.reduce((s,b)=>s+b.w.length,0),"Wards"],[total,"Pledges"],[avg(all)+"%","Overall progress"]].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+const offices=[...new Set(partyOfficials.map(a=>a.office))];
 $("#fb").innerHTML='<option value="">All constituencies</option>'+branches.map(b=>`<option>${esc(b.n)}</option>`).join("");
 $("#fo").innerHTML='<option value="">All offices</option>'+offices.map(o=>`<option>${esc(o)}</option>`).join("");
 function render(){
 const q=$("#q").value.toLowerCase(),fb=$("#fb").value,fo=$("#fo").value;
-const r=aspirants.filter(a=>(!q||a.name.toLowerCase().includes(q))&&(!fb||a.b===fb)&&(!fo||a.office===fo));
-$("#list").innerHTML=r.length?r.map(a=>`<div class="card"><div class="av">${esc(a.name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div><h3>${esc(a.name)}</h3><div class="meta"><span class="tag">${esc(a.b)}</span><span class="tag o">${esc(a.office)}</span></div><p style="margin:0;color:var(--muted)">${esc(a.bio)}</p></div>`).join(""):'<div class="empty">No aspirants match your search.</div>';
+const r=partyOfficials.filter(a=>(!q||a.name.toLowerCase().includes(q))&&(!fb||a.b===fb)&&(!fo||a.office===fo));
+$("#list").innerHTML=r.length?r.map(a=>`<div class="card">${a.image?`<img class="aspirant-photo" src="${esc(a.image)}" alt="${esc(a.name)}">`:`<div class="av">${esc(a.name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div>`}<h3>${esc(a.name)}</h3><div class="meta"><span class="tag">${esc(a.b)}</span><span class="tag o">${esc(a.office)}</span></div><p style="margin:0;color:var(--muted)">${esc(a.bio)}</p></div>`).join(""):'<div class="empty">No aspirants match your search.</div>';
 }
 ["#q","#fb","#fo"].forEach(s=>$(s).addEventListener("input",render));render();
-$("#mans").innerHTML=branches.map(b=>`<details><summary>${esc(b.n)} <span class="tag o" style="font-weight:500">${b.w.length} wards</span></summary><div class="wards"><small>Wards</small>${b.w.map(x=>`<span class="wd">${esc(x)}</span>`).join("")}</div><ul>${b.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`).join("");
-$("#prog").innerHTML=branches.map(b=>{const v=avg(b.done);return `<div class="pl"><div class="row"><b>${esc(b.n)}</b><span>${v}%</span></div><div class="bar"><i style="width:${v}%"></i></div><div class="wards">${b.w.map(x=>`<span class="wd">${esc(x)}</span>`).join("")}</div><div class="meta">${b.done.filter(d=>d===100).length} of ${b.p.length} pledges fully delivered</div></div>`}).join("");
-const results={
-"Ganze":{"Chairperson":[["Sample Aspirant 1",4210],["Sample Aspirant 2",3105],["Sample Aspirant 3",1890]]},
-"Kaloleni":{"Chairperson":[["Sample Aspirant 4",5320],["Sample Aspirant 5",4875],["Sample Aspirant 6",960]]},
-"Kilifi North":{"Chairperson":[["Sample Aspirant 7",7120],["Sample Aspirant 8",6840],["Sample Aspirant 9",2210]],"Secretary":[["Sample Aspirant 10",6500],["Sample Aspirant 11",6120]]},
-"Kilifi South":{"Chairperson":[["Sample Aspirant 12",5980],["Sample Aspirant 13",5410],["Sample Aspirant 14",1275]]},
-"Magarini":{"Chairperson":[["Sample Aspirant 15",4650],["Sample Aspirant 16",4590],["Sample Aspirant 17",1980]]},
-"Malindi":{"Chairperson":[["Sample Aspirant 18",8230],["Sample Aspirant 19",7015],["Sample Aspirant 20",3340]]},
-"Rabai":{"Chairperson":[["Sample Aspirant 21",3890],["Sample Aspirant 22",3720],["Sample Aspirant 23",1105]]}};
-const rc=$("#rc"),ro=$("#ro");
-rc.innerHTML=Object.keys(results).map(c=>`<option>${esc(c)}</option>`).join("");
-function fillOff(){ro.innerHTML=Object.keys(results[rc.value]).map(o=>`<option>${esc(o)}</option>`).join("");showRes()}
-function showRes(){
-const rows=[...results[rc.value][ro.value]].sort((a,b)=>b[1]-a[1]);
-const tot=rows.reduce((s,r)=>s+r[1],0);
-const fmt=n=>n.toLocaleString("en-KE");
-let h=`<div class="stats" style="margin:0 0 14px"><div class="stat"><b>${fmt(tot)}</b><span>Total votes cast</span></div><div class="stat"><b>${rows.length}</b><span>Aspirants</span></div><div class="stat"><b>${esc(rows[0][0])}</b><span>Leading</span></div></div>`;
-h+=rows.map((r,i)=>{const p=tot?r[1]/tot*100:0;return `<div class="rr${i===0?" lead":""}"><div class="row"><b>${esc(r[0])}${i===0?' <span class="tag">Leading</span>':""}</b><span class="big">${p.toFixed(1)}%</span></div><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><div class="meta">${fmt(r[1])} votes</div></div>`}).join("");
-$("#rres").innerHTML=h}
-rc.addEventListener("input",fillOff);ro.addEventListener("input",showRes);fillOff();
+const areaFilter=$("#area-filter");
+areaFilter.innerHTML='<option value="">All constituencies</option>'+branches.map(b=>`<option>${esc(b.n)}</option>`).join("");
+function renderProfiles(){
+const area=areaFilter.value;
+const r=aspirants.filter(a=>!area||a.b===area);
+$("#aspirant-profiles-list").innerHTML=r.length?r.map(a=>`
+<article class="profile-card">
+${a.image?`<img class="profile-photo" src="${esc(a.image)}" alt="${esc(a.name)}">`:`<div class="av">${esc(a.name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div>`}
+<h3>${esc(a.name)}</h3>
+<div class="meta"><span class="tag">${esc(a.b)}</span><span class="tag o">${esc(a.office)}</span></div>
+${a.ward?`<div class="meta"><span class="tag">Ward: ${esc(a.ward)}</span></div>`:""}
+<div class="profile-detail"><b>Background</b><p>${esc(a.background)}</p></div>
+<div class="profile-detail"><b>Contribution to society</b><p>${esc(a.contribution)}</p></div>
+</article>`).join(""):'<div class="empty">No aspirants found for this area.</div>';
+}
+areaFilter.addEventListener("input",renderProfiles);renderProfiles();
+const events=[
+{title:"Linda Mwananchi Community Rally",subcounty:"Ganze",date:"2027-01-16",time:"10:00 AM",venue:"Ganze Town Grounds",map:"Ganze Town Grounds, Kilifi County"},
+{title:"People’s Participation Forum",subcounty:"Kaloleni",date:"2027-01-23",time:"11:00 AM",venue:"Kaloleni Town Hall",map:"Kaloleni Town Hall, Kilifi County"},
+{title:"Kilifi North Youth Engagement",subcounty:"Kilifi North",date:"2027-02-06",time:"9:30 AM",venue:"Mnarani Social Hall",map:"Mnarani, Kilifi County"},
+{title:"Kilifi South Community Baraza",subcounty:"Kilifi South",date:"2027-02-13",time:"10:00 AM",venue:"Shimo La Tewa Stadium",map:"Shimo La Tewa, Kilifi County"},
+{title:"Magarini Public Participation Meeting",subcounty:"Magarini",date:"2027-02-20",time:"10:30 AM",venue:"Marafa Social Centre",map:"Marafa, Kilifi County"},
+{title:"Malindi Town Rally",subcounty:"Malindi",date:"2027-03-06",time:"11:00 AM",venue:"Malindi Stadium",map:"Malindi Stadium, Kilifi County"},
+{title:"Rabai Community Forum",subcounty:"Rabai",date:"2027-03-13",time:"10:00 AM",venue:"Rabai Sub-County Grounds",map:"Rabai, Kilifi County"}];
+const eventFilter=$("#event-area-filter");
+eventFilter.innerHTML='<option value="">All sub-counties</option>'+branches.map(b=>`<option>${esc(b.n)}</option>`).join("");
+function renderEvents(){
+const subcounty=eventFilter.value;
+const r=events.filter(e=>!subcounty||e.subcounty===subcounty);
+$("#event-list").innerHTML=r.length?r.map(e=>{
+const date=new Date(e.date+"T12:00:00").toLocaleDateString("en-KE",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const reminder=`Linda Mwananchi reminder: ${e.title} on ${date} at ${e.time}, ${e.venue}, ${e.subcounty}.`;
+const whatsapp=`https://wa.me/?text=${encodeURIComponent(reminder)}`;
+const map=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.map)}`;
+return `<article class="event-card">
+<div class="event-date"><time datetime="${esc(e.date)}">${esc(date)}</time><span>${esc(e.time)}</span></div>
+<h3>${esc(e.title)}</h3>
+<div class="event-meta"><b>${esc(e.subcounty)} Sub-County</b><span>${esc(e.venue)}</span></div>
+<div class="event-actions">
+<a class="event-button" href="${map}" target="_blank" rel="noopener noreferrer">View map</a>
+<a class="event-button whatsapp" href="${whatsapp}" target="_blank" rel="noopener noreferrer">Remind me on WhatsApp</a>
+</div>
+</article>`}).join(""):'<div class="empty">No events are scheduled for this sub-county.</div>';
+}
+eventFilter.addEventListener("input",renderEvents);renderEvents();
+
+const galleryList=$("#gallery-list");
+const galleryLightbox=$("#gallery-lightbox");
+const galleryLightboxImage=$("#gallery-lightbox-image");
+const localGalleryPhotos=[
+{name:"Community meeting with Linda Mwananchi leadership",url:"assets/photos/935782740_2221940038360214_6425446067969378361_n.jpg"},
+{name:"Linda Mwananchi Movement gathering",url:"assets/photos/939358738_2285071022392515_8451872664505009538_n.jpg"},
+{name:"Kilifi County community gathering",url:"assets/photos/939673376_2945051475877976_8914680340834130817_n.jpg"},
+{name:"Linda Mwananchi community forum",url:"assets/photos/939674267_2944708642578926_4114878554114806380_n.jpg"}
+];
+async function renderGallery(){
+let uploadedPhotos=[];
+try{
+const response=await fetch("/api/gallery/photos");
+if(!response.ok) throw new Error("Gallery unavailable");
+uploadedPhotos=await response.json();
+if(!Array.isArray(uploadedPhotos)) throw new Error("Invalid gallery response");
+}catch(error){
+console.warn("Could not load uploaded gallery photos.",error);
+}
+const photos=[...localGalleryPhotos,...uploadedPhotos];
+if(!photos.length){
+galleryList.innerHTML='<div class="gallery-empty">No photos are available yet.</div>';
+return;
+}
+galleryList.innerHTML=photos.map(photo=>{
+return `<article class="gallery-card">
+<button class="gallery-photo-button" type="button" data-gallery-view="${esc(photo.url)}" aria-label="View ${esc(photo.name)}">
+<img class="gallery-photo" src="${esc(photo.url)}" alt="${esc(photo.name)}">
+</button>
+<div class="gallery-caption">
+<span class="gallery-name" title="${esc(photo.name)}">${esc(photo.name)}</span>
+</div>
+</article>`;
+}).join("");
+}
+galleryList.addEventListener("click",event=>{
+const viewButton=event.target.closest("[data-gallery-view]");
+if(viewButton){
+galleryLightboxImage.src=viewButton.dataset.galleryView;
+galleryLightboxImage.alt=viewButton.getAttribute("aria-label").replace(/^View /,"");
+if(typeof galleryLightbox.showModal==="function") galleryLightbox.showModal();
+else galleryLightbox.setAttribute("open","");
+}
+});
+
+$("#gallery-lightbox-close").addEventListener("click",()=>galleryLightbox.close());
+galleryLightbox.addEventListener("click",event=>{
+if(event.target===galleryLightbox) galleryLightbox.close();
+});
+renderGallery();
