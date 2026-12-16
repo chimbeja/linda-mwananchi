@@ -11,6 +11,66 @@ const aspirants=[
 const $=s=>document.querySelector(s);
 const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const menuToggle=$(".menu-toggle");
+const primaryNavigation=$("#primary-navigation");
+menuToggle.addEventListener("click",()=>{
+const expanded=menuToggle.getAttribute("aria-expanded")==="true";
+menuToggle.setAttribute("aria-expanded",String(!expanded));
+menuToggle.setAttribute("aria-label",expanded?"Open navigation menu":"Close navigation menu");
+});
+primaryNavigation.addEventListener("click",event=>{
+if(event.target.closest("a")){
+menuToggle.setAttribute("aria-expanded","false");
+menuToggle.setAttribute("aria-label","Open navigation menu");
+}
+});
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape"&&menuToggle.getAttribute("aria-expanded")==="true"){
+menuToggle.setAttribute("aria-expanded","false");
+menuToggle.setAttribute("aria-label","Open navigation menu");
+menuToggle.focus();
+}
+});
+const carousel=$(".hero-carousel");
+const carouselSlides=[...carousel.querySelectorAll(".carousel-slide")];
+const carouselDots=[...carousel.querySelectorAll("[data-carousel-slide]")];
+let activeSlide=0;
+function showCarouselSlide(index){
+activeSlide=(index+carouselSlides.length)%carouselSlides.length;
+carouselSlides.forEach((slide,slideIndex)=>{
+const active=slideIndex===activeSlide;
+slide.classList.toggle("is-active",active);
+slide.setAttribute("aria-hidden",String(!active));
+});
+carouselDots.forEach((dot,dotIndex)=>{
+const active=dotIndex===activeSlide;
+dot.classList.toggle("is-active",active);
+if(active)dot.setAttribute("aria-current","true");
+else dot.removeAttribute("aria-current");
+});
+}
+carousel.addEventListener("click",event=>{
+const step=event.target.closest("[data-carousel-step]");
+const selected=event.target.closest("[data-carousel-slide]");
+if(step)showCarouselSlide(activeSlide+Number(step.dataset.carouselStep));
+if(selected)showCarouselSlide(Number(selected.dataset.carouselSlide));
+});
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+let carouselTimer;
+const pauseCarousel=()=>window.clearInterval(carouselTimer);
+const resumeCarousel=()=>{
+pauseCarousel();
+if(!document.hidden)carouselTimer=window.setInterval(()=>showCarouselSlide(activeSlide+1),6500);
+};
+carousel.addEventListener("mouseenter",pauseCarousel);
+carousel.addEventListener("mouseleave",resumeCarousel);
+carousel.addEventListener("focusin",pauseCarousel);
+carousel.addEventListener("focusout",event=>{
+if(!carousel.contains(event.relatedTarget))resumeCarousel();
+});
+document.addEventListener("visibilitychange",resumeCarousel);
+resumeCarousel();
+}
 const total=branches.reduce((s,b)=>s+b.p.length,0);
 const all=branches.flatMap(b=>b.done);
 const partyOfficials=aspirants.filter(a=>a.official!==false);
